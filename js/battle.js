@@ -1,7 +1,7 @@
 import { CARDS, TYPES, TEAMS, TEAM_OF } from './cards.js';
 import { newGame, act, units, find, canPlay, canAtk, playTargets, atkTargets, atkOf, costOf, teamCount, stamp, SLOTS } from './engine.js';
 import { think } from './ai.js';
-import { $, $$, app, fx, wait, small, card, modal, shut, ask, toast, detail, guard, page, opened } from './view.js';
+import { $, $$, app, fx, wait, small, card, modal, shut, ask, toast, detail, guard, page, opened } from './view.js?v=2';
 import { play as snd } from './sound.js';
 let B = null; // 目前的對戰
 export const current = () => B;
@@ -21,9 +21,27 @@ const mine = () => B && !B.busy && !B.over && B.S.win === null && B.S.turn === B
 async function quit() { const b = B; if (!b || b.over) return; if (await ask('要投降離開這場對戰嗎？', '投降', '繼續打')) { if (B !== b || b.over) return; b.o.net?.send({ a: 'quit' }); act(b.S, { a: 'quit', p: b.me }); finish(); } }
 export function leave() { B = null; guard.fn = null; }
 function size() {
-  const r = $('.battle'); if (!r) return; const w = innerWidth, h = innerHeight, tall = w < 900 && h > w * 0.95; r.classList.toggle('tall', tall); r.classList.toggle('flat', !tall && h < 560);
-  const fw = tall ? w - 12 : Math.min(w, 1700) - (h < 560 ? 300 : w < 1150 ? 400 : 500), free = tall ? h - 330 : h - (h < 560 ? 112 : 356);
-  r.style.setProperty('--cw', Math.max(46, Math.min((fw - 8) / (tall ? 5.72 : 5.9), (free - 40) / 2 / 1.36, 160)).toFixed(1) + 'px');
+  const r = $('.battle'); if (!r) return; const w = innerWidth, h = innerHeight, tall = h > w * 1.02 && w < 1200, set = (k, v) => r.style.setProperty(k, v.toFixed(1) + 'px');
+  const flat = !tall && (h < 560 || (h < 640 && w < 1100)), nar = !tall && !flat && w < 1200, big = tall && w >= 600; let tiny = false;
+  if (tall) {
+    // 直式：先滿足寬度，再把剩下的高度分給卡片、手牌、主將，畫面不留空也不超出
+    const k = big ? 1.3 : 1, cw = Math.min((w - 20) / 5.75, 190), row = cw * 0.18 + 6, fix = (big ? 66 : 50) + (big ? 62 : 52) + 58;
+    let uh = cw * 1.36, hw = 98 * k, por = 54 * k; const all = () => 2 * (uh + row) + hw / 0.6 + 18 + 2 * (por + 16) + fix;
+    let left = h - all();
+    if (left < 0) { tiny = true; hw = 78; por = 40; const need = () => 2 * (uh + row) + hw * 1.36 + 20 + 2 * (por + 14) + fix; left = h - need(); if (left < 0) uh = Math.max(cw, uh + left / 2); else { const g = Math.min(left / 1.36, 14); hw += g; } }
+    else { const take = (want, per) => { const g = Math.max(0, Math.min(want, left / per)); left -= g * per; return g; }; uh += take(cw * 0.34, 2); hw += take(34 * k, 1 / 0.6); por += take(34 * k, 2); uh += take(cw * 0.12, 2); }
+    set('--cw', cw); set('--uh', uh); set('--hw', hw); set('--por', por);
+  } else {
+    const fw = Math.min(w, 1700) - (flat ? 300 : nar ? 404 : 500), free = h - (flat ? 112 : 356);
+    set('--cw', Math.max(46, Math.min((fw - 8) / 5.9, (free - 40) / 2 / 1.36, 160)));
+    if (nar) { const cw = parseFloat(r.style.getPropertyValue('--cw')); set('--uh', Math.max(cw * 1.36, Math.min(cw * 1.75, (h - 330) / 2 - cw * 0.18 - 8))); }
+  }
+  for (const [c, on] of [['tall', tall], ['flat', flat], ['big', big], ['tiny', tiny], ['nar', nar]]) r.classList.toggle(c, on);
+  fit();
+}
+function fit() { // 橫式：手牌太多時互相疊一點，不蓋到旁邊
+  const H = $('.hand'); if (!H) return; const c = $$('.card', H), b = $('.battle'); H.style.setProperty('--ml', '0px'); if (c.length < 2 || b.classList.contains('tall')) return;
+  const g = parseFloat(getComputedStyle(H).columnGap) || 0, cw = c[0].offsetWidth, room = H.clientWidth - 24, need = c.length * (cw + g) - g; if (need > room) H.style.setProperty('--ml', (room - need) / (c.length - 1) + 'px');
 }
 addEventListener('resize', size);
 
@@ -49,7 +67,7 @@ function render(s) {
   }
   const P = s.P[me], F = s.P[foe], peek = P.lead.id === 42 || P.peek;
   $('.hand').innerHTML = P.hand.map((h, i) => { const k = costOf(s, me, h); return card(h.id, { lv: h.lv, cost: k, text: true, cls: `${on && canPlay(s, me, i) ? 'go' : ''} ${sel?.t === 'hand' && sel.i === i ? 'sel' : ''} ${k < CARDS[h.id].cost ? 'cheap' : ''}`, attr: `data-h="${i}"` }); }).join('') || '<p class="none">沒有手牌</p>';
-  $('.hand').style.setProperty('--n', P.hand.length);
+  $('.hand').style.setProperty('--n', P.hand.length); fit();
   $('.mid').innerHTML = peek ? `<span class="pk">對手手牌：${F.hand.map((h) => CARDS[h.id].name).join('、') || '沒有'}</span>` : '';
   $('.turn').textContent = `第 ${Math.max(1, P.turns, F.turns)} 回合・${s.turn === me ? '我的回合' : '對手回合'}`;
   $('.nrg').innerHTML = `<span>能量 ${P.e} / ${P.maxE}</span><div>${Array.from({ length: Math.max(P.e, P.maxE) }, (_, i) => `<i class="${i < P.e ? '' : 'x'}"></i>`).join('')}</div>`;
@@ -65,7 +83,7 @@ function tip(G) {
     t = `<span>${sel.slot !== undefined ? '請點一張發亮的卡當目標' : canPlay(S, me, sel.i) ? '點發亮的空位放上去' : S.P[me].board.includes(null) ? '能量不夠，還不能出' : '場上滿了，放不下'}</span><em>${c.name}：${c.text}</em><button class="b alt sm" data-d="${h.id}" data-lv="${h.lv}">看卡片</button>`;
   } else if (sel?.u) { const u = find(S, sel.u); if (u) t = `<span>點發亮的敵卡或對手主將來攻擊</span><em>${CARDS[u.id].name}：${CARDS[u.id].text}</em><button class="b alt sm" data-look="${u.uid}">看卡片</button>`; }
   if (o.teach && !sel) t = `<em class="th">${teach()}</em>`;
-  const q = $('.tip'); q.innerHTML = t; q.classList.toggle('on', !!t);
+  const q = $('.tip'); q.innerHTML = t; q.classList.toggle('on', !!t); q.classList.toggle('u', !!sel?.u);
 }
 function teach() {
   const { S, me, hint: h } = B, P = S.P[me], mineN = units(S, me); if (S.turn !== me || B.busy) return '換對手行動，等一下就輪到你。';

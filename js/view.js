@@ -12,7 +12,7 @@ export function card(id, o = {}) {
   const c = CARDS[id], lv = o.lv || 1;
   return `<button class="card ${o.cls || ''}" style="--k:${TYPES[c.type].color}" data-id="${id}" ${o.attr || ''} aria-label="${c.name}">
 <span class="art" style="background-image:url(${small(id)})"></span><span class="cost">${o.cost ?? c.cost}</span><span class="ty">${c.type}</span>${lv > 1 ? `<span class="lv">${lv}級</span>` : ''}
-<span class="nm">${c.name}</span>${o.text ? `<span class="tx"><span>${o.text === true ? c.text : o.text}</span></span>` : ''}
+<span class="nm${c.name.length > 4 ? ' n5' : ''}">${c.name}</span>${o.text ? `<span class="tx"><span>${o.text === true ? c.text : o.text}</span></span>` : ''}
 <span class="at">${o.atk ?? c.atk + lvAtk(lv)}</span><span class="hp">${o.hp ?? c.hp + lvHp(lv)}</span>${o.more || ''}</button>`;
 }
 // 視窗

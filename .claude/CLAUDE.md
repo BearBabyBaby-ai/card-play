@@ -6,4 +6,4 @@
 - 雲端資料夾：https://drive.google.com/drive/folders/1KEDyzx2D6fcPLUST2-sqWzvLkqonRB0K
 - 規格與檔案說明見 README.md。遊戲進度只存玩家自己的瀏覽器。
 - 上線：推 main 後，再執行 git push origin main:gh-pages，兩個分支保持相同。
-- 改規則或卡片後執行 node tests/sim.mjs 2000；改畫面後執行 python3 tests/browser.py。
+- 改規則或卡片後執行 node tests/sim.mjs 2000；改畫面後執行 python3 tests/browser.py 與 tests/screens.py（18 種手機、平板尺寸）。

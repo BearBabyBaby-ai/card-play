@@ -1,1 +1,1 @@
-{"name":"card-play","private":true,"type":"module","version":"1.0.0","scripts":{"test":"node tests/sim.mjs"}}
+{"name":"card-play","private":true,"type":"module","version":"1.0.1","scripts":{"test":"node tests/sim.mjs"}}

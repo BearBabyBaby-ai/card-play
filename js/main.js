@@ -1,8 +1,8 @@
 import { CARDS, IDS, ORDER, TYPES, TEAMS, TEAM_OF, READY } from './cards.js';
 import { STAGES, CHAPTERS, daily, randomFoe, autoFill, today } from './levels.js';
 import { D, save, gain, luck, up, levels, NEED, canSave } from './store.js';
-import { $, $$, app, esc, card, small, modal, shut, ask, toast, detail, page, go, swap, back, start, head, guard } from './view.js';
-import { leave, remote, foeGone, current } from './battle.js';
+import { $, $$, app, esc, card, small, modal, shut, ask, toast, detail, page, go, swap, back, start, head, guard } from './view.js?v=2';
+import { leave, remote, foeGone, current } from './battle.js?v=2';
 import * as net from './net.js';
 import { play as snd } from './sound.js';
 
