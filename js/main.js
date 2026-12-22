@@ -1,8 +1,8 @@
 import { CARDS, IDS, ORDER, TYPES, TEAMS, TEAM_OF, READY } from './cards.js';
 import { STAGES, CHAPTERS, daily, randomFoe, autoFill, today } from './levels.js';
 import { D, save, gain, luck, up, levels, NEED, canSave } from './store.js';
-import { $, $$, app, esc, card, small, modal, shut, ask, toast, detail, page, go, swap, back, start, head, guard } from './view.js?v=3';
-import { leave, remote, foeGone, current } from './battle.js?v=3';
+import { $, $$, app, esc, card, small, modal, shut, ask, toast, detail, page, go, swap, back, start, head, guard } from './view.js?v=4';
+import { leave, remote, foeGone, current } from './battle.js?v=4';
 import * as net from './net.js';
 import { play as snd } from './sound.js';
 
@@ -85,7 +85,7 @@ page('book', () => {
     $$('[data-t]').forEach((b) => (b.onclick = () => { bookF = b.dataset.t; snd('tap'); draw(); }));
     $$('[data-d]').forEach((b) => (b.onclick = () => open(+b.dataset.d)));
   };
-  const open = (i) => { const o = D.own[i]; const w = detail(i, { lv: o?.lv, html: o ? (o.lv < 5 ? `<h3>升級</h3><p>升到 ${o.lv + 1} 級：${o.lv % 2 ? '血量' : '攻擊力'}加 1，需要 ${NEED[o.lv]} 張重複的卡，現在有 ${o.n} 張。</p><button class="b" data-up ${o.n >= NEED[o.lv] ? '' : 'disabled'}>升級</button>` : '<p>已經最高級。</p>') : '<p>打贏對戰就有機會拿到。</p>' }); const u = $('[data-up]', w); if (u) u.onclick = () => { if (up(i)) { snd('win'); const y = scrollY; draw(); scrollTo(0, y); open(i); } }; };
+  const open = (i) => { const o = D.own[i]; const w = detail(i, { book: true, lv: o?.lv, html: o ? (o.lv < 5 ? `<h3>升級</h3><p>升到 ${o.lv + 1} 級：${o.lv % 2 ? '血量' : '攻擊力'}加 1，需要 ${NEED[o.lv]} 張重複的卡，現在有 ${o.n} 張。</p><button class="b" data-up ${o.n >= NEED[o.lv] ? '' : 'disabled'}>升級</button>` : '<p>已經最高級。</p>') : '<p>打贏對戰就有機會拿到。</p>' }); const u = $('[data-up]', w); if (u) u.onclick = () => { if (up(i)) { snd('win'); const y = scrollY; draw(); scrollTo(0, y); open(i); } }; };
   draw();
 });
 // 牌組

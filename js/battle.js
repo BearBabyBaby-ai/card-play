@@ -1,7 +1,7 @@
 import { CARDS, TYPES, TEAMS, TEAM_OF } from './cards.js';
 import { newGame, act, units, find, canPlay, canAtk, playTargets, atkTargets, atkOf, costOf, teamCount, stamp, SLOTS } from './engine.js';
 import { think } from './ai.js';
-import { $, $$, app, fx, wait, small, card, modal, shut, ask, toast, detail, guard, page, opened } from './view.js?v=3';
+import { $, $$, app, fx, wait, small, large, card, modal, shut, ask, toast, detail, guard, page, opened } from './view.js?v=4';
 import { play as snd } from './sound.js';
 let B = null; // 目前的對戰
 export const current = () => B;
@@ -62,7 +62,7 @@ function render(s) {
     const P = s.P[p], l = P.lead, c = CARDS[l.id], t = $('.lead.' + q);
     t.className = `lead ${q} ${G.to.includes('L') && p === foe ? 'tg' : ''}`; t.style.setProperty('--k', TYPES[c.type].color);
     const tm = Object.keys(TEAMS).map((k) => [k, teamCount(s, p, k)]).filter(([k, n]) => n >= TEAMS[k].need);
-    t.innerHTML = `<div class="por" style="background-image:url(cards/${String(l.id).padStart(2, '0')}.webp),url(${small(l.id)})"></div><div class="li"><b class="who">${p === me ? '我的主將' : '對手主將'}</b><b class="ln">${c.name}</b><div class="bar"><u style="width:${Math.max(0, l.hp / l.max) * 100}%"></u><s>${l.hp} / ${l.max}</s></div><p class="la">${c.lead}</p><p class="chips">${l.sh ? `<i class="c1">護盾 ${l.sh}</i>` : ''}${l.dodge ? '<i class="c1">閃避</i>' : ''}${tm.map(([k]) => `<i title="${TEAMS[k].text}">${TEAMS[k].name}</i>`).join('')}</p></div>${p === foe ? `<div class="fh">手牌 ${P.hand.length}<br>牌組 ${P.deck.length}</div>` : ''}`;
+    t.innerHTML = `<div class="por" style="background-image:url(${large(l.id)}),url(${small(l.id)})"></div><div class="li"><b class="who">${p === me ? '我的主將' : '對手主將'}</b><b class="ln">${c.name}</b><div class="bar"><u style="width:${Math.max(0, l.hp / l.max) * 100}%"></u><s>${l.hp} / ${l.max}</s></div><p class="la">${c.lead}</p><p class="chips">${l.sh ? `<i class="c1">護盾 ${l.sh}</i>` : ''}${l.dodge ? '<i class="c1">閃避</i>' : ''}${tm.map(([k]) => `<i title="${TEAMS[k].text}">${TEAMS[k].name}</i>`).join('')}</p></div>${p === foe ? `<div class="fh">手牌 ${P.hand.length}<br>牌組 ${P.deck.length}</div>` : ''}`;
     $('.row.' + q).innerHTML = P.board.map((u, i) => (u ? unit(s, u, `${on && p === me && canAtk(s, u) ? 'go' : ''} ${sel?.u === u.uid ? 'sel' : ''} ${G.to.includes(u.uid) ? 'tg' : ''}`) : `<button class="slot ${p === me && G.slots ? 'on' : ''} ${p === me && sel?.slot === i ? 'on' : ''}" data-s="${p === me ? i : ''}" aria-label="空位">${p === me && G.slots ? '放這裡' : ''}</button>`)).join('');
   }
   const P = s.P[me], F = s.P[foe], peek = P.lead.id === 42 || P.peek;

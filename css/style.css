@@ -78,3 +78,25 @@ main{max-width:1120px;margin:0 auto;padding:14px 16px 40px}main h2{font-size:20p
 @media(max-width:640px){header h1{font-size:21px}.home nav button{height:116px}.home nav strong{font-size:17px}.home nav small{font-size:12.5px}.grid{grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:18px 16px}.edit .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.sg{gap:7px}.ch{padding:4px 8px 12px}.st .ic{width:52px;height:52px}.st small{font-size:13px}.vs{padding:12px;gap:12px}.vs .card{--w:96px}.vs>div{padding:10px}.win{padding:14px}.det{grid-template-columns:1fr;gap:10px}.big{max-height:38vh;aspect-ratio:auto;height:38vh;background-size:contain;background-repeat:no-repeat;border:0}.inf .btns{justify-content:center;position:sticky;bottom:-14px;background:var(--pa);padding:8px;margin:0}.got .card{--w:128px}.got{gap:14px;margin:14px 2px}.dl{grid-template-columns:1fr}.nt{grid-template-columns:1fr}.tm td:last-child{font-size:14px}.b.xl{padding:0 28px}.seg button{font-size:15px}}
 @media(max-height:560px) and (orientation:landscape){.home{justify-content:flex-start}.home nav button{height:104px}}
 @media(prefers-reduced-motion:reduce){.card,.pop,.banner,.show{animation-duration:.01s}.pop,.banner{animation:none}}
+
+/* 卡片詳情 */
+.card .nm.n5{font-size:10cqw}
+.win.card-detail{width:min(820px,100%)}
+.det .big{align-self:start;width:100%}
+.det .inf{min-width:0;container-type:inline-size}
+.equipment{margin-top:10px;border:1px solid #efc08e;border-radius:12px;padding:0 12px;background:#fff6e8}
+.equipment summary{cursor:pointer;color:#91410b;line-height:2.55}
+.equipment summary span{color:var(--m);font-size:13px;margin-left:10px}
+.equipment .condition,.equipment .scope{color:var(--m);font-size:14px}
+.equipment .scope{font-size:13px;padding:7px 0}
+.equipment dl{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:8px;font-size:14px;text-align:center}
+.equipment dt{background:#844516;color:white;padding:2px}
+.equipment dd{background:white;padding:4px 1px;font-variant-numeric:tabular-nums}
+.equipment dl.long{grid-template-columns:1fr}
+.equipment .long div{display:grid;grid-template-columns:25% 1fr;align-items:stretch}
+.equipment .long dd{padding:2px}
+@container(max-width:355px){
+  .equipment dl{grid-template-columns:1fr}
+  .equipment dl div{display:grid;grid-template-columns:25% 1fr}
+  .equipment dd{padding:2px}
+}

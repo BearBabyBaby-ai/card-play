@@ -1,3 +1,4 @@
+import { CATALOG } from './catalog.js';
 // 共用的畫面零件、視窗、換頁
 import { CARDS, TYPES, TEAMS, TEAM_OF, lvAtk, lvHp } from './cards.js';
 import { play } from './sound.js';
@@ -7,7 +8,8 @@ export const app = $('#app'), fx = $('#fx'), box = $('#modal');
 export const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const two = (i) => String(i).padStart(2, '0');
-export const small = (i) => `cards/s${two(i)}.webp`, large = (i) => `cards/${two(i)}.webp`;
+const art = (i, prefix) => `cards/${prefix}${two(i)}.webp${i > 52 ? '?v=5' : ''}`;
+export const small = (i) => art(i, 's'), large = (i) => art(i, '');
 export function card(id, o = {}) {
   const c = CARDS[id], lv = o.lv || 1;
   return `<button class="card ${o.cls || ''}" style="--k:${TYPES[c.type].color}" data-id="${id}" ${o.attr || ''} aria-label="${c.name}">
@@ -22,13 +24,26 @@ export function shut() { if (!box.className) return; box.className = ''; box.inn
 export const opened = () => !!box.className;
 export function ask(text, yes, no = '取消') { return new Promise((r) => { let v = false; const w = modal(`<p class="ask">${text}</p><div class="btns"><button class="b alt" data-n>${no}</button><button class="b" data-y>${yes}</button></div>`, { shut: () => r(v) }); $('[data-n]', w).onclick = shut; $('[data-y]', w).onclick = () => { v = true; shut(); }; }); }
 export function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2200); }
+function equipment(id, expanded) {
+  const { effect, note, levels } = CATALOG[id];
+  const rows = levels.map((value, i) =>
+    `<div><dt>${i + 1} 級</dt><dd>${esc(value)}</dd></div>`).join('');
+  return `<details class="equipment" ${expanded ? 'open' : ''}>
+    <summary>原卡裝備效果<span>僅供圖鑑查閱</span></summary>
+    <p>${esc(effect)}</p><p class="condition">${esc(note)}</p>
+    ${rows ? `<dl class="${levels.some(v => v.length > 6) ? 'long' : ''}">${rows}</dl>` : ''}
+    <p class="scope">全裝備欄位適用・每個角色限裝 1 張・全地圖掉落</p>
+  </details>`;
+}
+
 export function detail(id, o = {}) {
   const c = CARDS[id], t = TEAMS[TEAM_OF[id]], lv = o.lv || 1;
   const w = modal(`<div class="det" style="--k:${TYPES[c.type].color}"><div class="big" style="background-image:url(${large(id)}),url(${small(id)})"></div><div class="inf">
-<h2>${c.name}</h2><p class="tags"><span class="tag">${TYPES[c.type].name}</span><span class="tag t2">${t.name}</span>${c.kw ? `<span class="tag t3">${c.kw}</span>` : ''}${lv > 1 ? `<span class="tag t4">${lv} 級</span>` : ''}</p>
+<h2>${esc(CATALOG[id].name)}</h2><p class="tags"><span class="tag">${TYPES[c.type].name}</span><span class="tag t2">${t.name}</span>${c.kw ? `<span class="tag t3">${c.kw}</span>` : ''}${lv > 1 ? `<span class="tag t4">${lv} 級</span>` : ''}</p>
 <p class="nums"><span class="n1">能量 ${c.cost}</span><span class="n2">攻擊 ${o.atk ?? c.atk + lvAtk(lv)}</span><span class="n3">血量 ${o.hp ?? c.hp + lvHp(lv)}</span></p>
+${equipment(id, o.book)}
 ${o.now ? `<p class="now">${o.now}</p>` : ''}<h3>戰鬥能力</h3><p>${c.text}</p><h3>主將能力</h3><p>${c.lead}</p><h3>${t.name}（湊滿 ${t.need} 張，主將也算）</h3><p>${t.text}</p><p class="mates">${t.ids.map((i) => CARDS[i].name).join('、')}</p>${o.html || ''}
-<div class="btns"><button class="b" data-x>關閉</button></div></div></div>`, { cls: 'wide' });
+<div class="btns"><button class="b" data-x>關閉</button></div></div></div>`, { cls: 'wide card-detail' });
   $('[data-x]', w).onclick = shut; return w;
 }
 // 換頁：手機返回鍵回上一頁
