@@ -1,21 +1,21 @@
 import { CARDS, IDS, ORDER, TYPES, TEAMS, TEAM_OF, READY } from './cards.js';
 import { STAGES, CHAPTERS, daily, randomFoe, autoFill, today } from './levels.js';
 import { D, save, gain, luck, up, levels, NEED, canSave } from './store.js';
-import { $, $$, app, esc, card, small, modal, shut, ask, toast, detail, page, go, swap, back, start, head, guard } from './view.js?v=2';
-import { leave, remote, foeGone, current } from './battle.js?v=2';
+import { $, $$, app, esc, card, small, modal, shut, ask, toast, detail, page, go, swap, back, start, head, guard } from './view.js?v=3';
+import { leave, remote, foeGone, current } from './battle.js?v=3';
 import * as net from './net.js';
 import { play as snd } from './sound.js';
 
 const NM = ['簡單', '普通', '困難'];
 page('home', () => {
   leave(); net.close(); const all = Object.keys(D.own).length;
-  const M = [['stage', '闖關', `${D.stage} / ${STAGES.length} 關`, 26], ['free', '自由對戰', '跟電腦打', 13], ['net', '好友連線', '輸入房號對打', 6], ['daily', '每日挑戰', D.daily === today() ? '今天已完成' : daily().rule.name, 31], ['decks', '我的牌組', `${D.decks.length} 副`, 11], ['book', '卡片圖鑑', `${all} / 52 張`, 25], ['teach', '新手教學', D.taught ? '已完成' : '先來這裡', 51], ['rule', '玩法說明', '規則和隊伍', 47], ['sound', '聲音', D.sound ? '開' : '關', 22]];
+  const M = [['stage', '闖關', `${D.stage} / ${STAGES.length} 關`, 26], ['free', '自由對戰', '跟電腦打', 13], ['net', '好友連線', '輸入房號對打', 6], ['daily', '每日挑戰', D.daily === today() ? '今天已完成' : daily().rule.name, 31], ['decks', '我的牌組', `${D.decks.length} 副`, 11], ['book', '卡片圖鑑', `${all} / ${IDS.length} 張`, 25], ['teach', '新手教學', D.taught ? '已完成' : '先來這裡', 51], ['rule', '玩法說明', '規則和隊伍', 47], ['sound', '聲音', D.sound ? '開' : '關', 22]];
   app.innerHTML = `<div class="home"><div class="hero">${[13, 3, 51, 50, 6].map((i, k) => `<span style="background-image:url(cards/${String(i).padStart(2, '0')}.webp);--i:${k - 2}"></span>`).join('')}</div><h1>熊寶卡牌對戰</h1><nav>${M.map(([k, t, s, i]) => `<button data-m="${k}"><span class="ic" style="background-image:url(${small(i)})"></span><strong>${t}</strong><small>${s}</small></button>`).join('')}</nav></div>`;
   $$('[data-m]').forEach((b) => (b.onclick = () => { const k = b.dataset.m; if (k === 'sound') { D.sound = !D.sound; save(); snd('tap'); swap('home'); } else if (k === 'teach') teach(); else go(k); }));
 });
 page('rule', () => {
   app.innerHTML = `${head('玩法說明')}<main class="paper"><h2>怎麼贏</h2><p>把對手主將的血量打到 0 就贏。</p><h2>輪到你的時候</h2><ol><li>抽一張卡，能量回滿；每過一回合，能量上限多 1 點，最多 10 點。先攻的人第一回合不抽卡。</li><li>點發亮的手牌，再點空位放上場。場上最多 5 張。</li><li>點發亮的我方卡，再點敵卡或對手主將攻擊。卡跟卡互打時，兩邊都會受傷。</li><li>剛上場的卡，下回合才能攻擊。</li><li>按「結束回合」換對手。牌組抽完後，每次抽卡主將會受傷，一次比一次多。</li><li>第 16 回合起是「決戰時刻」，每回合開始主將都會受傷，一次比一次多，不會打不完。</li></ol>
-<h2>卡片上的字</h2><table class="tb"><tr><th>字</th><th>意思</th></tr>${[['守護', '對手要先打倒這張卡'], ['閃避', '第一次受到的傷害無效'], ['衝鋒', '上場的這回合就能攻擊'], ['遠射', '攻擊時不用管守護'], ['連擊', '一回合可以攻擊 2 次'], ['復活', '第一次倒下時會再站起來'], ['冰凍', '一回合不能攻擊'], ['中毒', '連續 2 回合，每回合受 2 點傷害'], ['護盾', '先扣護盾，再扣血']].map((x) => `<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>
+<h2>卡片上的字</h2><table class="tb"><tr><th>字</th><th>意思</th></tr>${[['守護', '對手要先打倒這張卡'], ['閃避', '第一次受到的傷害無效'], ['衝鋒', '上場的這回合就能攻擊'], ['遠射', '攻擊時不用管守護'], ['連擊', '一回合可以攻擊 2 次'], ['復活', '第一次倒下時會再站起來'], ['冰凍', '一回合不能攻擊'], ['中毒', '連續 2 回合，每回合受 2 點傷害'], ['護盾', '先扣護盾，再扣血'], ['嘲諷', '敵卡只能攻擊這張卡，連主將也打不到'], ['灼燒', '連續 3 回合，每回合受到火傷']].map((x) => `<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>
 <h2>隊伍</h2><p>場上的卡加上主將，湊滿張數就有額外效果。</p><table class="tb tm"><tr><th>隊伍</th><th>張數</th><th>效果</th><th>成員</th></tr>${Object.values(TEAMS).map((t) => `<tr><td>${t.name}</td><td>${t.need}</td><td>${t.text}</td><td>${t.ids.map((i) => CARDS[i].name).join('、')}</td></tr>`).join('')}</table>
 <h2>升級</h2><p>打贏會拿到卡，重複的卡可以在圖鑑升級，最高 5 級。等級只在闖關有效；自由對戰、每日挑戰、好友連線都用 1 級，大家公平。</p></main>`;
 });
@@ -81,7 +81,7 @@ let bookF = '全部';
 page('book', () => {
   const T = ['全部', ...Object.keys(TYPES)]; const draw = () => {
     const L = ORDER.filter((i) => bookF === '全部' || CARDS[i].type === bookF);
-    app.innerHTML = `${head('卡片圖鑑')}<main><p class="sum">已收集 ${Object.keys(D.own).length} / 52 張　打贏 ${D.win} 場</p><div class="seg">${T.map((t) => `<button data-t="${t}" class="${t === bookF ? 'on' : ''}">${TYPES[t]?.name || t}</button>`).join('')}</div><div class="grid">${L.map((i) => { const o = D.own[i]; return card(i, { lv: o?.lv, cls: o ? '' : 'un', attr: `data-d="${i}"`, more: o ? (o.lv < 5 && o.n >= NEED[o.lv] ? '<span class="ow u">可升級</span>' : o.n ? `<span class="ow">多 ${o.n} 張</span>` : '') : '<span class="ow">未拿到</span>' }); }).join('')}</div></main>`;
+    app.innerHTML = `${head('卡片圖鑑')}<main><p class="sum">已收集 ${Object.keys(D.own).length} / ${IDS.length} 張　打贏 ${D.win} 場</p><div class="seg">${T.map((t) => `<button data-t="${t}" class="${t === bookF ? 'on' : ''}">${TYPES[t]?.name || t}</button>`).join('')}</div><div class="grid">${L.map((i) => { const o = D.own[i]; return card(i, { lv: o?.lv, cls: o ? '' : 'un', attr: `data-d="${i}"`, more: o ? (o.lv < 5 && o.n >= NEED[o.lv] ? '<span class="ow u">可升級</span>' : o.n ? `<span class="ow">多 ${o.n} 張</span>` : '') : '<span class="ow">未拿到</span>' }); }).join('')}</div></main>`;
     $$('[data-t]').forEach((b) => (b.onclick = () => { bookF = b.dataset.t; snd('tap'); draw(); }));
     $$('[data-d]').forEach((b) => (b.onclick = () => open(+b.dataset.d)));
   };

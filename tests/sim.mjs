@@ -6,7 +6,7 @@ import assert from 'node:assert';
 const N = +process.argv[2] || 2000, LV = +(process.argv[3] ?? 1);
 const G = { r: +(process.argv[4] || 7) }; const R = () => rnd(G);
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-assert.equal(IDS.length, 52); assert.equal(Object.keys(TEAM_OF).length, 52);
+assert.equal(IDS.length, 152); assert.equal(Object.keys(TEAM_OF).length, 152);
 for (const d of READY) { assert.equal(new Set(d.cards).size, 20, d.name); assert(!d.cards.includes(d.leader), d.name); }
 function check(s) { for (const P of s.P) { assert(P.hand.length <= HAND); assert.equal(P.board.length, SLOTS); assert(P.e >= 0); assert(P.lead.hp <= P.lead.max); for (const u of P.board) if (u) { assert(u.hp > 0 && u.hp <= u.max, JSON.stringify(u)); assert(Number.isFinite(u.atk)); } } }
 const lead = {}, card = {}; let first = 0, turns = 0, max = 0;

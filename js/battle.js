@@ -1,7 +1,7 @@
 import { CARDS, TYPES, TEAMS, TEAM_OF } from './cards.js';
 import { newGame, act, units, find, canPlay, canAtk, playTargets, atkTargets, atkOf, costOf, teamCount, stamp, SLOTS } from './engine.js';
 import { think } from './ai.js';
-import { $, $$, app, fx, wait, small, card, modal, shut, ask, toast, detail, guard, page, opened } from './view.js?v=2';
+import { $, $$, app, fx, wait, small, card, modal, shut, ask, toast, detail, guard, page, opened } from './view.js?v=3';
 import { play as snd } from './sound.js';
 let B = null; // 目前的對戰
 export const current = () => B;
@@ -48,8 +48,8 @@ addEventListener('resize', size);
 const el = (k) => (k[0] === 'L' ? $(`[data-l="${k[1]}"]`) : $(`[data-u="${k}"]`));
 const key = (x) => (typeof x === 'number' ? String(x) : x);
 function unit(s, u, cls) {
-  const m = [u.tn && '守護', u.dg && '閃避', u.sh && `護盾 ${u.sh}`, u.po && '中毒', u.times > 1 && '連擊'].filter(Boolean);
-  return card(u.id, { lv: u.lv, atk: atkOf(s, u), hp: u.hp, cls: `unit ${cls} ${u.fz ? 'fz' : ''} ${u.tn ? 'tn' : ''} ${u.hp < u.max ? 'hurt' : ''}`, attr: `data-u="${u.uid}"`, more: (m.length ? `<span class="mk">${m.map((x) => `<i>${x}</i>`).join('')}</span>` : '') + (u.fz ? '<span class="ice">冰凍</span>' : '') });
+  const m = [u.tn && '守護', u.dg && '閃避', u.sh && `護盾 ${u.sh}`, u.po && '中毒', u.bn && '灼燒', u.tt && '嘲諷', u.times > 1 && '連擊'].filter(Boolean);
+  return card(u.id, { lv: u.lv, atk: atkOf(s, u), hp: u.hp, cls: `unit ${cls} ${u.fz ? 'fz' : ''} ${u.tn || u.tt ? 'tn' : ''} ${u.hp < u.max ? 'hurt' : ''}`, attr: `data-u="${u.uid}"`, more: (m.length ? `<span class="mk">${m.map((x) => `<i>${x}</i>`).join('')}</span>` : '') + (u.fz ? '<span class="ice">冰凍</span>' : '') });
 }
 function legal() { // 目前選擇可以點哪裡
   const { S, sel, me } = B; if (!sel || !mine()) return { slots: false, to: [] };
@@ -111,7 +111,7 @@ function tap(e) {
   if (Ld) { const p = +Ld.dataset.l; if (p === foe && G.to.includes('L')) return go({ a: 'atk', u: sel.u, to: 'L' }); if (sel?.t === 'unit' && p === foe) toast('要先打倒有「守護」的卡'); else if (!sel) { const l = S.P[p].lead; detail(l.id, { atk: '—', hp: `${l.hp} / ${l.max}` }); } }
   if (sel) { B.sel = null; render(S); }
 }
-function look(u) { if (!u) return; const s = B.V, m = [u.fz && '冰凍中，不能攻擊', u.po && `中毒，還有 ${u.po} 回合`, u.sh && `護盾 ${u.sh} 點`, u.dg && '閃避還在', u.tn && '守護中'].filter(Boolean); detail(u.id, { lv: u.lv, atk: atkOf(s, u), hp: `${u.hp} / ${u.max}`, now: m.join('、') }); }
+function look(u) { if (!u) return; const s = B.V, m = [u.fz && '冰凍中，不能攻擊', u.po && `中毒，還有 ${u.po} 回合`, u.bn && `灼燒，還有 ${u.bn} 回合`, u.tt && '嘲諷中', u.sh && `護盾 ${u.sh} 點`, u.dg && '閃避還在', u.tn && '守護中'].filter(Boolean); detail(u.id, { lv: u.lv, atk: atkOf(s, u), hp: `${u.hp} / ${u.max}`, now: m.join('、') }); }
 function showLog() { const { S, me } = B, L = [...S.log].reverse(); const w = modal(`<h2>對戰紀錄</h2><ol class="log">${L.map((x) => `<li class="${x.p === me ? 'me' : 'foe'}"><i>${x.p === me ? '我方' : '對手'}</i><span>${x.text}</span></li>`).join('') || '<li><span>還沒有紀錄</span></li>'}</ol><div class="btns"><button class="b" data-x>關閉</button></div>`); $('[data-x]', w).onclick = shut; }
 
 // 執行動作

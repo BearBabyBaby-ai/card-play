@@ -1,11 +1,11 @@
-import { CARDS, IDS, TEAMS, ORDER } from './cards.js';
+import { CARDS, IDS, TEAMS, ORDER, BASE } from './cards.js';
 import { rnd } from './engine.js';
 // 依隊伍組出 20 張牌：先放隊伍成員，再照能量分布補滿
-export function makeDeck(leader, teams, seed) {
+export function makeDeck(leader, teams, seed, pool = BASE) {
   const g = { r: seed | 0 }, use = [];
   for (const k of teams) for (const i of TEAMS[k].ids) if (i !== leader && !use.includes(i)) use.push(i);
   const want = { 1: 2, 2: 6, 3: 6, 4: 4, 5: 1, 6: 1 }, has = (c) => use.filter((i) => CARDS[i].cost === c).length;
-  const rest = IDS.filter((i) => i !== leader && !use.includes(i)).map((i) => [rnd(g), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const rest = pool.filter((i) => i !== leader && !use.includes(i)).map((i) => [rnd(g), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   for (const i of rest) if (use.length < 20 && has(CARDS[i].cost) < want[CARDS[i].cost]) use.push(i);
   for (const i of rest) if (use.length < 20 && !use.includes(i)) use.push(i);
   return { leader, cards: use.slice(0, 20) };
@@ -40,9 +40,9 @@ export function daily(date = today()) {
   const n = Math.round(Date.parse(date.replace(/\//g, '-') + 'T00:00:00Z') / 864e5), g = { r: n * 7919 };
   const ks = Object.keys(TEAMS).map((k) => [rnd(g), k]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   const L = IDS.map((i) => [rnd(g), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-  return { date, rule: RULES[n % RULES.length], me: makeDeck(L[0], [ks[0], ks[1]], n), foe: makeDeck(L[1], [ks[2], ks[3]], n + 5) };
+  return { date, rule: RULES[n % RULES.length], me: makeDeck(L[0], [ks[0], ks[1]], n, IDS), foe: makeDeck(L[1], [ks[2], ks[3]], n + 5, IDS) };
 }
-export function randomFoe() { const ks = Object.keys(TEAMS).sort(() => Math.random() - 0.5); return makeDeck(IDS[Math.floor(Math.random() * 52)], ks.slice(0, 2), (Math.random() * 1e9) | 0); }
+export function randomFoe() { const ks = Object.keys(TEAMS).sort(() => Math.random() - 0.5); return makeDeck(IDS[Math.floor(Math.random() * IDS.length)], ks.slice(0, 2), (Math.random() * 1e9) | 0, IDS); }
 export function autoFill(leader, cards, pool) {
   const use = [...cards], cnt = (c) => use.filter((i) => CARDS[i].cost === c).length, want = { 1: 2, 2: 6, 3: 5, 4: 5, 5: 1, 6: 2 };
   const rest = ORDER.filter((i) => i !== leader && !use.includes(i) && pool.includes(i)).sort(() => Math.random() - 0.5);
